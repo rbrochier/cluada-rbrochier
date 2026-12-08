@@ -81,11 +81,7 @@ ORDER BY employe.nom;
 
 -- 2. Le nombre d'employé·e·s par service.
 
-SELECT s.nom AS service, COUNT(e.id) AS nb_employes
-FROM service s
-LEFT JOIN employe e ON e.service_id = s.id
-GROUP BY s.id, s.nom;
-
+---Voici le nombre d'employés par sercice :
 ---       service       | nb_employes 
 ------------------------+-------------
 --- Ressources Humaines |           3
@@ -97,20 +93,89 @@ GROUP BY s.id, s.nom;
 --- Direction           |           2
 ---(7 rows)
 
+SELECT s.nom AS service, COUNT(e.id) AS nb_employes
+FROM service s
+JOIN employe e ON e.service_id = s.id
+GROUP BY s.id, s.nom;
 
 
 --- 3. Le chiffre d'affaires total de la machine à café sur la période, en euros.
 
+-- La machine a café a fait 904 euros de CA sur la période.
+
 SELECT  SUM(prix_centimes)/100 AS "Total en Euros"  
 FROM transaction_cafe;
 
----Total en Euros 
--------------------
----          904
----(1 row)
+-- 4. Le nombre de cafés tirés par boisson — quelle est la boisson la plus populaire chez Adakor ?
 
-4. Le nombre de cafés tirés par boisson — quelle est la boisson la plus populaire chez Adakor ?
-5. Le montant dépensé en café par personne (nom, prénom, total en euros), du plus dépensier au moins dépensier.
-6. Les personnes qui tirent en moyenne plus de 4 cafés par jour de présence. Quelque chose te surprend ? Note-le en commentaire… puis va voir la question 7 avant de conclure.
+-- C'est l'espresso qui est la boisson la plus populaire chez adakor.
+--  boisson   | count 
+--------------+-------
+-- espresso   |   431
+-- chocolat   |   418
+-- allonge    |   411
+-- cappuccino |   400
+-- the        |   396
+--
 
-7. Pour la personne repérée en 6 : à quelles heures tire-t-elle ses cafés ? Toutes les boissons sont-elles pour elle ? (Indice : personne ne boit 4 cappuccinos ET 3 chocolats ET 2 thés par jour. Hypothèse plausible : elle badge pour tout son open space. Une anomalie n'est pas une preuve.)
+SELECT boisson, COUNT(boisson) 
+FROM transaction_cafe 
+GROUP by boisson 
+ORDER BY count DESC;
+
+
+
+-- 5. Le montant dépensé en café par personne (nom, prénom, total en euros), du plus dépensier au moins dépensier.
+
+-- Marc Petit est le plus dépensier avec 143 euros dépensés sur la période, et Clara Meyer est la moins dépensièrer sur la période avec 14 euros.
+
+SELECT e.nom, e.prenom, ROUND((SUM(prix_centimes) /100),2) AS "Total en Euros"
+FROM employe e
+JOIN transaction_cafe t ON e.id = t.employe_id
+GROUP BY e.nom, e.prenom
+ORDER BY "Total en Euros" DESC;
+
+
+--     nom    |  prenom  | Total en Euros 
+--  Petit     | Marc     |         143.00
+--  Weber     | Julien   |          28.00
+--  Diallo    | Aïssatou |          27.00
+--  Delcourt  | Anne     |          27.00
+--  Dubois    | Elise    |          26.00
+--  Blanchard | Nicolas  |          24.00
+--  Leroy     | Antoine  |          24.00
+--  Da Silva  | Ines     |          24.00
+--  Bouaziz   | Yanis    |          23.00
+--  Vidal     | Margaux  |          23.00
+--  Garnier   | Thomas   |          23.00
+--  Kowalski  | Eva      |          23.00
+--  Perrin    | Sophie   |          23.00
+--  Lambert   | Manon    |          23.00
+--  Mansouri  | Karim    |          23.00
+--  Lefevre   | Julie    |          22.00
+--  Haddad    | Sarah    |          22.00
+--  Rousseau  | Camille  |          22.00
+--  Toure     | Ibrahim  |          22.00
+--  Okonkwo   | David    |          22.00
+--  Girard    | Laura    |          22.00
+--  Renard    | Océane   |          22.00
+--  Traoré    | Fatou    |          22.00
+--  Fontaine  | Chloé    |          21.00
+--  Nguyen    | Linh     |          21.00
+--  Costa     | Rafael   |          20.00
+--  Morel     | Lucas    |          20.00
+--  Ferrari   | Giulia   |          20.00
+--  Marchetti | Paolo    |          20.00
+--  Roy       | Amandine |          19.00
+--  Schmitt   | Hugo     |          19.00
+--  Ndiaye    | Ousmane  |          19.00
+--  Benali    | Nadia    |          18.00
+--  Ben Salem | Mehdi    |          17.00
+--  Meyer     | Clara    |          14.00
+
+
+
+-- 6. Les personnes qui tirent en moyenne plus de 4 cafés par jour de présence. Quelque chose te surprend ? Note-le en commentaire… puis va voir la question 7 avant de conclure.
+
+--7. Pour la personne repérée en 6 : à quelles heures tire-t-elle ses cafés ? Toutes les boissons sont-elles pour elle ? 
+--(Indice : personne ne boit 4 cappuccinos ET 3 chocolats ET 2 thés par jour. Hypothèse plausible : elle badge pour tout son open space. Une anomalie n'est pas une preuve.)
