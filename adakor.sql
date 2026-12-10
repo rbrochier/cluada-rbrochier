@@ -31,11 +31,11 @@ CREATE TABLE conge (
 );
 
 CREATE TABLE badgeage (
-  id INTEGER PRIMARY KEY,
-  employe_id INTEGER NOT NULL REFERENCES employe(id),
-  horodatage TIMESTAMP NOT NULL,
-  sens sens_badge NOT NULL,
-  porte VARCHAR(20) NOT NULL
+  id INTEGER PRIMARY KEY, -- l'ID est un entier.
+  employe_id INTEGER NOT NULL REFERENCES employe(id), -- L'ID employe doit être un entier non vide en relation avec l'ID de la table employe.
+  horodatage TIMESTAMP NOT NULL, -- Il s'afit d'un horodatage obligatoire.
+  sens sens_badge NOT NULL, -- Doit être obligatoirement non vide(au moment de l'arrivée ou au moment de la sortie)
+  porte VARCHAR(20) NOT NULL -- Doit être orbligatoirement non vide et correspondre à l'une des 20 portes ou l'on peut badger.
 );
 
 CREATE TABLE acces_parking (

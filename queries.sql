@@ -33,7 +33,7 @@ ORDER BY service;
 ---  23 | Ndiaye    | Ousmane  |          4 | 2021-08-30    |  4 | Ressources Humaines |     3
 ---  22 | Perrin    | Sophie   |          4 | 2016-02-29    |  4 | Ressources Humaines |     3
 ---  26 | Ferrari   | Giulia   |          5 | 2020-09-07    |  5 | Comptabilité        |     3 
-:
+
 
 
 SELECT * FROM employe
@@ -175,7 +175,35 @@ ORDER BY "Total en Euros" DESC;
 
 
 
--- 6. Les personnes qui tirent en moyenne plus de 4 cafés par jour de présence. Quelque chose te surprend ? Note-le en commentaire… puis va voir la question 7 avant de conclure.
+-- 6. Les personnes qui tirent en moyenne plus de 4 cafés par jour de présence. 
+-- Quelque chose te surprend ? Note-le en commentaire… puis va voir la question 7 avant de conclure.
 
---7. Pour la personne repérée en 6 : à quelles heures tire-t-elle ses cafés ? Toutes les boissons sont-elles pour elle ? 
+-- Il n'y a qu'un seul employé qui ressort: 
+
+--  nom  | prenom | employe_id | nombre_cafés | nombre_jours | moyenne_par_jour 
+-- ---+--------+------------+--------------+--------------+------------------
+-- Petit | Marc   |          3 |          325 |           36 |             9.03
+
+SELECT e.nom, e.prenom, employe_id,
+    COUNT(t.id) AS nombre_cafés,
+    COUNT(DISTINCT horodatage::date) AS nombre_jours,
+    ROUND(COUNT(*)::numeric / COUNT(DISTINCT t.horodatage::date), 2) AS moyenne_par_jour
+FROM transaction_cafe t
+JOIN employe e ON e.id = t.employe_id
+GROUP BY e.nom, e.prenom, employe_id
+HAVING COUNT(t.id)::numeric / COUNT(DISTINCT t.horodatage::date) >= 4
+ORDER BY moyenne_par_jour;
+
+--7. Pour la personne repérée en 6 : à quelles heures tire-t-elle ses cafés ? 
+-- Toutes les boissons sont-elles pour elle ? 
+
+
+
+
+
+
+
+
+
+
 --(Indice : personne ne boit 4 cappuccinos ET 3 chocolats ET 2 thés par jour. Hypothèse plausible : elle badge pour tout son open space. Une anomalie n'est pas une preuve.)
