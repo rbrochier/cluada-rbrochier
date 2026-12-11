@@ -552,4 +552,88 @@ AND e.prenom='Marc';
 -- ou bien quelqu'un lui subtilise sa carte.
 
 
+-- 8. Tous les badgeages effectués après 21h, triés par date. 
+-- Observe les sens : des sorties tardives, c'est normal. Et le reste ?
+
+SELECT *
+FROM badgeage
+WHERE horodatage::time > '21:00'
+ORDER BY horodatage;
+
+-- Il y'a des entrées suspectes et tardives.
+
+
+-- Isole les entrées après 21h. Qui ? Quelle porte ? Quelles dates ?
+-- Par l'entrée arriere, le 16,17, et 18 juin 2026.
+
+SELECT *
+FROM badgeage
+WHERE horodatage::time > '21:00'
+AND sens = 'entree'
+ORDER BY horodatage::date;
+
+
+--   id  | employe_id |     horodatage      |  sens  |  porte  
+-- ------+------------+---------------------+--------+---------
+--  2999 |         15 | 2026-06-16 21:47:05 | entree | arriere
+--  3095 |         15 | 2026-06-17 21:44:07 | entree | arriere
+--  3187 |         15 | 2026-06-18 21:49:21 | entree | arriere
+
+
+-- 10. Cette personne était-elle censée être là ? 
+-- Croise avec la table conge : liste les badgeages effectués par un·e employé·e pendant l'un de ses congés.
+-- Non cette personne était en CP sur ces dates là (entre le 15-06-2026 et mle 26-06-2026).
+
+
+SELECT *
+FROM badgeage b
+JOIN conge c ON c.employe_id = b.employe_id
+WHERE b.employe_id = 15
+AND b.horodatage::date BETWEEN c.date_debut AND c.date_fin
+ORDER BY horodatage::date;
+
+--   id  | employe_id |     horodatage      |  sens  |  porte  | id | employe_id | date_debut |  date_fin  | type 
+-- ------+------------+---------------------+--------+---------+----+------------+------------+------------+------
+--  2999 |         15 | 2026-06-16 21:47:05 | entree | arriere |  1 |         15 | 2026-06-15 | 2026-06-26 | CP
+--  3095 |         15 | 2026-06-17 21:44:07 | entree | arriere |  1 |         15 | 2026-06-15 | 2026-06-26 | CP
+--  3187 |         15 | 2026-06-18 21:49:21 | entree | arriere |  1 |         15 | 2026-06-15 | 2026-06-26 | CP
+
+-- 11. Le badge a aussi servi à la machine à café ces soirs-là. Prouve-le.
+
+SELECT *
+FROM conge c
+JOIN transaction_cafe t ON t.employe_id = c.employe_id 
+WHERE t.employe_id = 15
+AND t.horodatage::date BETWEEN c.date_debut AND c.date_fin
+ORDER BY t.horodatage::date;
+
+--  id | employe_id | date_debut |  date_fin  | type |  id  | employe_id |     horodatage      | boisson  | prix_centimes 
+-- ----+------------+------------+------------+------+------+------------+---------------------+----------+---------------
+--   1 |         15 | 2026-06-15 | 2026-06-26 | CP   | 1664 |         15 | 2026-06-16 22:35:48 | espresso |            40
+--   1 |         15 | 2026-06-15 | 2026-06-26 | CP   | 1665 |         15 | 2026-06-16 22:44:32 | espresso |            40
+--   1 |         15 | 2026-06-15 | 2026-06-26 | CP   | 1714 |         15 | 2026-06-17 22:37:47 | espresso |            40
+--   1 |         15 | 2026-06-15 | 2026-06-26 | CP   | 1715 |         15 | 2026-06-17 22:41:14 | espresso |            40
+--   1 |         15 | 2026-06-15 | 2026-06-26 | CP   | 1767 |         15 | 2026-06-18 22:10:23 | espresso |            40
+--   1 |         15 | 2026-06-15 | 2026-06-26 | CP   | 1768 |         15 | 2026-06-18 22:52:12 | espresso |            40
+
+
+-- 12. La question à 1 million : qui était physiquement présent·e ces soirs-là ? 
+-- Le badge de la porte peut s'emprunter…
+-- mais on vient en voiture avec son propre badge de parking. 
+-- Croise les accès parking avec les horaires des badgeages suspects.
+
+SELECT employe_id, horodatage, sens, e.nom, e.prenom
+FROM acces_parking a
+JOIN employe e ON a.employe_id = e.id
+WHERE horodatage::date BETWEEN '2026-06-16' AND '2026-06-18'
+AND horodatage::time > '21:00'
+ORDER BY horodatage ASC;
+
+
+-- Julien Weber était présent ces soirs-là.
+
+
+
+-- 13. Vérifie ton hypothèse : la personne suspectée a-t-elle badgé à une porte avec son propre badge ces soirs-là ? 
+-- Que faisait-elle les jours en question (ses badgeages en journée) ?
 
