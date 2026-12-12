@@ -302,3 +302,25 @@ Que faisait-elle les jours en question (ses badgeages en journée) ?
 
 --Un visiteur visite au moins 1 fois (sinon il n'est jamais visiteur), mais peut revenir plusieurs fois pour d'autres visites.
 --Par contre, un employe peut très bien ne jamais avoir de visiteur, mais il peut aussi en avoir plusieurs.
+
+
+-- requête 17
+
+prenom_visiteur | nom_visiteur | Employé visité 
+-----------------+--------------+----------------
+ Richard         | Brochier     |             15
+ Léa             | Martin       |             16
+ Robert          | Petit        |             15
+ Linh            | Nguyen       |             18
+ Laurent         | Garnier      |             25
+
+ -- requête 18
+
+  count | employe_id 
+-------+------------
+     3 |         15
+     1 |          3
+     1 |         34
+     2 |         16
+     1 |         25
+     2 |         18

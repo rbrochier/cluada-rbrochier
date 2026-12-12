@@ -157,3 +157,17 @@ JOIN employe e ON t.employe_id = e.id
 WHERE t.horodatage::date BETWEEN '2026-06-16' AND '2026-06-18'
 AND e.id= 16
 ORDER BY t.horodatage ASC;
+
+
+-- requête 17
+
+SELECT prenom_visiteur, nom_visiteur, v.employe_id AS "Employé visité"
+FROM visiteur
+JOIN visite v ON v.visiteur_id = visiteur.id;
+
+
+
+-- requête 18
+SELECT COUNT(employe_id), employe_id 
+FROM visite
+GROUP BY employe_id;
